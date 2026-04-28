@@ -9,19 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-0: #0a0a0c;
-    --bg-1: #111114;
-    --bg-2: #16161a;
-    --line: rgba(255,255,255,0.08);
-    --line-strong: rgba(255,255,255,0.16);
-    --ink-0: #f5f3ee;
-    --ink-1: #c8c5bc;
-    --ink-2: #7d7a73;
-    --ink-3: #4a4843;
-    --accent: #d9b15c;
-    --accent-soft: rgba(217,177,92,0.12);
-    --done: #5a8d6a;
-    --danger: #b85a5a;
+    --bg-0: #1a1530;
+    --bg-1: #221b3d;
+    --bg-2: #2b2347;
+    --line: rgba(255,255,255,0.14);
+    --line-strong: rgba(255,255,255,0.28);
+    --ink-0: #ffffff;
+    --ink-1: #e8e3ff;
+    --ink-2: #b0a8d8;
+    --ink-3: #7a72a8;
+    --accent: #ffb84d;
+    --accent-soft: rgba(255,184,77,0.22);
+    --done: #4ade80;
+    --danger: #ff6b9d;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,13 +38,13 @@
 
   body {
     background:
-      radial-gradient(ellipse at 20% 10%, rgba(217,177,92,0.06) 0%, transparent 45%),
-      radial-gradient(ellipse at 80% 90%, rgba(120,90,180,0.04) 0%, transparent 45%),
-      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      radial-gradient(ellipse at 15% 5%, rgba(255,184,77,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 95%, rgba(168,85,247,0.28) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(99,102,241,0.15) 0%, transparent 60%),
+      linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 100%);
     position: relative;
   }
 
-  /* film grain overlay */
   body::before {
     content: '';
     position: fixed;
@@ -104,9 +104,7 @@
     50% { opacity: 0.4; }
   }
 
-  .countdown-center {
-    margin: auto 0;
-  }
+  .countdown-center { margin: auto 0; }
 
   .event-name {
     font-family: 'Fraunces', serif;
@@ -178,11 +176,7 @@
     max-width: 520px;
   }
 
-  .time-unit {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
+  .time-unit { display: flex; flex-direction: column; gap: 4px; }
 
   .time-unit .num {
     font-family: 'JetBrains Mono', monospace;
@@ -232,34 +226,60 @@
     background: var(--accent);
   }
 
-  .tasks-header {
+  .tabs {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-bottom: 24px;
+    gap: 2px;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 20px;
+    margin-bottom: 6px;
   }
 
-  .tasks-title {
+  .tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--ink-2);
+    padding: 4px 0 14px 0;
+    cursor: pointer;
     font-family: 'Fraunces', serif;
+    font-size: 22px;
     font-weight: 400;
-    font-size: 26px;
-    letter-spacing: -0.01em;
+    text-align: left;
+    transition: color 0.2s;
+    position: relative;
   }
-
-  .tasks-title em {
+  .tab em {
     font-style: italic;
     font-weight: 300;
-    color: var(--ink-2);
   }
+  .tab:hover { color: var(--ink-1); }
+  .tab.active { color: var(--ink-0); }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0;
+    width: 32px; height: 2px;
+    background: var(--accent);
+  }
+  .tab .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-left: 8px;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+  }
+  .tab.active .count { color: var(--accent); }
 
-  .tasks-date {
+  .tab-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--ink-2);
+    margin: 12px 0 16px 0;
   }
 
   .progress-bar {
@@ -339,6 +359,9 @@
     text-decoration-thickness: 0.5px;
   }
 
+  /* Tomorrow tasks: dashed outline on checkbox = "planned" */
+  .task.is-tomorrow .task-check { border-style: dashed; }
+
   .task-delete {
     opacity: 0;
     background: none;
@@ -360,6 +383,7 @@
     font-family: 'Fraunces', serif;
     font-style: italic;
     font-size: 15px;
+    line-height: 1.6;
   }
 
   .task-input-wrap {
@@ -494,7 +518,7 @@
     border-color: var(--accent);
     color: var(--bg-0);
   }
-  .btn-primary:hover { background: #e6c170; }
+  .btn-primary:hover { background: #ffd180; }
 
   /* === RESPONSIVE === */
   @media (max-width: 1100px) {
@@ -513,6 +537,7 @@
     .time-breakdown { gap: 20px; }
     .time-unit .num { font-size: 24px; }
     .tasks-wrap { padding: 22px 20px; }
+    .tab { font-size: 18px; }
   }
 
   /* === ENTRANCE === */
@@ -529,6 +554,7 @@
   .tasks-wrap > *:nth-child(2) { animation-delay: 0.6s; }
   .tasks-wrap > *:nth-child(3) { animation-delay: 0.7s; }
   .tasks-wrap > *:nth-child(4) { animation-delay: 0.8s; }
+  .tasks-wrap > *:nth-child(5) { animation-delay: 0.9s; }
 
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(12px); }
@@ -559,18 +585,9 @@
       </div>
 
       <div class="time-breakdown">
-        <div class="time-unit">
-          <span class="num" id="hrs">00</span>
-          <span class="lbl">Heures</span>
-        </div>
-        <div class="time-unit">
-          <span class="num" id="mins">00</span>
-          <span class="lbl">Minutes</span>
-        </div>
-        <div class="time-unit">
-          <span class="num" id="secs">00</span>
-          <span class="lbl">Secondes</span>
-        </div>
+        <div class="time-unit"><span class="num" id="hrs">00</span><span class="lbl">Heures</span></div>
+        <div class="time-unit"><span class="num" id="mins">00</span><span class="lbl">Minutes</span></div>
+        <div class="time-unit"><span class="num" id="secs">00</span><span class="lbl">Secondes</span></div>
       </div>
     </div>
 
@@ -582,9 +599,18 @@
 
   <!-- RIGHT: TASKS -->
   <div class="tasks-wrap">
-    <div class="tasks-header">
-      <div class="tasks-title">Aujourd'hui <em>· tâches</em></div>
-      <div class="tasks-date" id="today-date"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="today">
+        Aujourd'hui<span class="count" id="count-today">0</span>
+      </button>
+      <button class="tab" data-tab="tomorrow">
+        <em>Demain</em><span class="count" id="count-tomorrow">0</span>
+      </button>
+    </div>
+
+    <div class="tab-meta">
+      <span id="tab-date-label"></span>
+      <span id="tab-progress-label">0 / 0</span>
     </div>
 
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
@@ -618,34 +644,53 @@
   // === STATE ===
   const DEFAULT_SETTINGS = { name: 'CNC 2026', date: '2026-05-14' };
   let settings = { ...DEFAULT_SETTINGS };
+  // tasks: [{id, text, done, date: 'YYYY-MM-DD'}]
   let tasks = [];
-  let lastTaskDate = null;
+  let currentTab = 'today'; // 'today' | 'tomorrow'
 
-  // === STORAGE HELPERS ===
+  // === DATE HELPERS ===
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function todayKey() { return dateKey(new Date()); }
+  function tomorrowKey() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return dateKey(d);
+  }
+
+  // === STORAGE ===
   async function loadData() {
     try {
       const s = await window.storage.get('settings');
       if (s && s.value) settings = JSON.parse(s.value);
     } catch (e) { /* default */ }
 
+    let loadedV2 = false;
     try {
-      const t = await window.storage.get('tasks');
+      const t = await window.storage.get('tasks_v2');
       if (t && t.value) {
-        const data = JSON.parse(t.value);
-        tasks = data.tasks || [];
-        lastTaskDate = data.date || null;
+        tasks = JSON.parse(t.value);
+        loadedV2 = true;
       }
-    } catch (e) { /* empty */ }
+    } catch (e) { /* fallthrough */ }
 
-    // Auto-clear tasks if it's a new day
-    const today = todayKey();
-    if (lastTaskDate && lastTaskDate !== today) {
-      tasks = [];
-      lastTaskDate = today;
-      await saveTasks();
-    } else if (!lastTaskDate) {
-      lastTaskDate = today;
+    if (!loadedV2) {
+      // Legacy v1 migration: { tasks: [...], date: '...' }
+      try {
+        const old = await window.storage.get('tasks');
+        if (old && old.value) {
+          const data = JSON.parse(old.value);
+          const oldDate = data.date || todayKey();
+          tasks = (data.tasks || []).map(t => ({ ...t, date: oldDate }));
+        }
+      } catch (e2) { /* nothing */ }
     }
+
+    // Cleanup: drop tasks older than today
+    const today = todayKey();
+    tasks = tasks.filter(t => t.date >= today);
+    await saveTasks();
   }
 
   async function saveSettings() {
@@ -654,14 +699,8 @@
   }
 
   async function saveTasks() {
-    try {
-      await window.storage.set('tasks', JSON.stringify({ tasks, date: lastTaskDate }));
-    } catch (e) { console.error(e); }
-  }
-
-  function todayKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    try { await window.storage.set('tasks_v2', JSON.stringify(tasks)); }
+    catch (e) { console.error(e); }
   }
 
   // === FORMATTING ===
@@ -672,10 +711,10 @@
     const [y, m, d] = dateStr.split('-').map(Number);
     return `${d} ${MONTHS_FR[m-1]} ${y}`;
   }
-
-  function formatTodayFr() {
-    const d = new Date();
-    return `${DAYS_FR[d.getDay()]} ${d.getDate()} ${MONTHS_FR[d.getMonth()]}`;
+  function formatDayFr(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const date = new Date(y, m-1, d);
+    return `${DAYS_FR[date.getDay()]} ${d} ${MONTHS_FR[m-1]}`;
   }
 
   // === COUNTDOWN ===
@@ -693,35 +732,53 @@
       document.getElementById('hrs').textContent = '00';
       document.getElementById('mins').textContent = '00';
       document.getElementById('secs').textContent = '00';
-      return;
+    } else {
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      daysEl.textContent = days;
+      labelEl.textContent = days === 1 ? 'jour restant' : 'jours restants';
+      document.getElementById('hrs').textContent = String(hrs).padStart(2, '0');
+      document.getElementById('mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('secs').textContent = String(secs).padStart(2, '0');
     }
 
-    const totalSec = Math.floor(diff / 1000);
-    const days = Math.floor(totalSec / 86400);
-    const hrs = Math.floor((totalSec % 86400) / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-
-    daysEl.textContent = days;
-    labelEl.textContent = days === 1 ? 'jour restant' : 'jours restants';
-    document.getElementById('hrs').textContent = String(hrs).padStart(2, '0');
-    document.getElementById('mins').textContent = String(mins).padStart(2, '0');
-    document.getElementById('secs').textContent = String(secs).padStart(2, '0');
-
-    // Live clock top-right
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     document.getElementById('now-display').textContent = `${hh}:${mm}`;
+    document.getElementById('weekday').textContent = formatDayFr(todayKey());
   }
 
   // === TASKS UI ===
+  function activeDateKey() {
+    return currentTab === 'today' ? todayKey() : tomorrowKey();
+  }
+  function tasksFor(dateStr) { return tasks.filter(t => t.date === dateStr); }
+
   function renderTasks() {
     const list = document.getElementById('tasks-list');
-    if (tasks.length === 0) {
-      list.innerHTML = '<div class="empty-state">Aucune tâche pour aujourd\'hui.<br>Commencez par en ajouter une.</div>';
+    const activeDate = activeDateKey();
+    const visible = tasksFor(activeDate);
+    const isTomorrow = currentTab === 'tomorrow';
+
+    document.getElementById('count-today').textContent = tasksFor(todayKey()).length;
+    document.getElementById('count-tomorrow').textContent = tasksFor(tomorrowKey()).length;
+
+    document.getElementById('tab-date-label').textContent = formatDayFr(activeDate);
+    const done = visible.filter(t => t.done).length;
+    document.getElementById('tab-progress-label').textContent = `${done} / ${visible.length}`;
+
+    if (visible.length === 0) {
+      list.innerHTML = `<div class="empty-state">${isTomorrow
+        ? "Planifiez vos tâches pour demain.<br>Anticipez la journée."
+        : "Aucune tâche pour aujourd'hui.<br>Commencez par en ajouter une."
+      }</div>`;
     } else {
-      list.innerHTML = tasks.map(t => `
-        <div class="task ${t.done ? 'done' : ''}" data-id="${t.id}">
+      list.innerHTML = visible.map(t => `
+        <div class="task ${t.done ? 'done' : ''} ${isTomorrow ? 'is-tomorrow' : ''}" data-id="${t.id}">
           <div class="task-check"></div>
           <div class="task-text">${escapeHtml(t.text)}</div>
           <button class="task-delete" data-del="${t.id}" title="Supprimer">×</button>
@@ -729,9 +786,11 @@
       `).join('');
     }
 
-    const done = tasks.filter(t => t.done).length;
-    const pct = tasks.length === 0 ? 0 : (done / tasks.length) * 100;
+    const pct = visible.length === 0 ? 0 : (done / visible.length) * 100;
     document.getElementById('progress-fill').style.width = pct + '%';
+
+    const input = document.getElementById('task-input');
+    input.placeholder = isTomorrow ? 'Ajouter une tâche pour demain…' : 'Ajouter une tâche…';
   }
 
   function escapeHtml(s) {
@@ -741,8 +800,12 @@
   async function addTask(text) {
     const trimmed = text.trim();
     if (!trimmed) return;
-    tasks.push({ id: Date.now() + Math.random(), text: trimmed, done: false });
-    lastTaskDate = todayKey();
+    tasks.push({
+      id: Date.now() + Math.random(),
+      text: trimmed,
+      done: false,
+      date: activeDateKey()
+    });
     await saveTasks();
     renderTasks();
   }
@@ -761,9 +824,28 @@
     renderTasks();
   }
 
-  // === EVENT BINDINGS ===
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(el => {
+      el.classList.toggle('active', el.dataset.tab === tab);
+    });
+    renderTasks();
+  }
+
+  // === MIDNIGHT ROLLOVER ===
+  let lastSeenDate = todayKey();
+  async function checkRollover() {
+    const today = todayKey();
+    if (today !== lastSeenDate) {
+      lastSeenDate = today;
+      tasks = tasks.filter(t => t.date >= today);
+      await saveTasks();
+      renderTasks();
+    }
+  }
+
+  // === EVENTS ===
   function bindEvents() {
-    // Add task
     const input = document.getElementById('task-input');
     const addBtn = document.getElementById('task-add');
     const submit = async () => {
@@ -774,7 +856,6 @@
     addBtn.addEventListener('click', submit);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
 
-    // Task list (toggle/delete via delegation)
     document.getElementById('tasks-list').addEventListener('click', async e => {
       const delBtn = e.target.closest('[data-del]');
       if (delBtn) {
@@ -786,7 +867,10 @@
       if (taskEl) await toggleTask(taskEl.dataset.id);
     });
 
-    // Edit event name inline
+    document.querySelectorAll('.tab').forEach(el => {
+      el.addEventListener('click', () => switchTab(el.dataset.tab));
+    });
+
     const nameEl = document.getElementById('event-name');
     nameEl.addEventListener('blur', async () => {
       const v = nameEl.textContent.trim() || 'Mon événement';
@@ -798,10 +882,7 @@
       if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); }
     });
 
-    // Open modal
     document.getElementById('target-date-btn').addEventListener('click', openModal);
-
-    // Modal actions
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
     document.getElementById('modal-save').addEventListener('click', saveModal);
     document.getElementById('modal').addEventListener('click', e => {
@@ -815,11 +896,9 @@
     document.getElementById('modal').classList.add('active');
     document.getElementById('modal-name').focus();
   }
-
   function closeModal() {
     document.getElementById('modal').classList.remove('active');
   }
-
   async function saveModal() {
     const name = document.getElementById('modal-name').value.trim() || 'Mon événement';
     const date = document.getElementById('modal-date').value;
@@ -840,12 +919,11 @@
   (async () => {
     await loadData();
     applySettings();
-    document.getElementById('today-date').textContent = formatTodayFr();
-    document.getElementById('weekday').textContent = formatTodayFr();
     renderTasks();
     bindEvents();
     updateCountdown();
     setInterval(updateCountdown, 1000);
+    setInterval(checkRollover, 60000);
   })();
 </script>
 </body>
