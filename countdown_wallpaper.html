@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Countdown · Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #0a0a0c;
+    --bg-1: #111114;
+    --bg-2: #16161a;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.16);
+    --ink-0: #f5f3ee;
+    --ink-1: #c8c5bc;
+    --ink-2: #7d7a73;
+    --ink-3: #4a4843;
+    --accent: #d9b15c;
+    --accent-soft: rgba(217,177,92,0.12);
+    --done: #5a8d6a;
+    --danger: #b85a5a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-0);
+    color: var(--ink-0);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(217,177,92,0.06) 0%, transparent 45%),
+      radial-gradient(ellipse at 80% 90%, rgba(120,90,180,0.04) 0%, transparent 45%),
+      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    position: relative;
+  }
+
+  /* film grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    z-index: 1;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    width: 100%;
+    height: 100%;
+    padding: 48px 56px;
+    gap: 56px;
+  }
+
+  /* === LEFT: COUNTDOWN === */
+  .countdown-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .top-meta .label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 10px;
+    vertical-align: middle;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .countdown-center {
+    margin: auto 0;
+  }
+
+  .event-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 22px;
+    color: var(--ink-1);
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    font-style: italic;
+    cursor: text;
+    outline: none;
+    border-bottom: 1px dashed transparent;
+    transition: border-color 0.2s;
+    display: inline-block;
+    padding-bottom: 2px;
+  }
+  .event-name:hover, .event-name:focus { border-bottom-color: var(--ink-3); }
+
+  .target-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .target-date:hover { color: var(--accent); }
+  .target-date svg { width: 12px; height: 12px; opacity: 0.6; }
+
+  .days-display {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .days-number {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(140px, 18vw, 280px);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--ink-0);
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, var(--ink-0) 0%, var(--ink-1) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .days-label {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(28px, 3.5vw, 48px);
+    color: var(--ink-2);
+    transform: translateY(-12px);
+  }
+
+  .time-breakdown {
+    display: flex;
+    gap: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    max-width: 520px;
+  }
+
+  .time-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .time-unit .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    font-size: 32px;
+    color: var(--ink-0);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .time-unit .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .bottom-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* === RIGHT: TASKS === */
+  .tasks-wrap {
+    display: flex;
+    flex-direction: column;
+    background: rgba(255,255,255,0.015);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 32px 28px;
+    min-height: 0;
+    backdrop-filter: blur(20px);
+    position: relative;
+  }
+
+  .tasks-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  .tasks-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+
+  .tasks-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+
+  .tasks-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-2);
+  }
+
+  .tasks-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--line);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .tasks-list {
+    flex: 1;
+    overflow-y: auto;
+    margin-right: -12px;
+    padding-right: 12px;
+    margin-bottom: 16px;
+  }
+
+  .tasks-list::-webkit-scrollbar { width: 4px; }
+  .tasks-list::-webkit-scrollbar-track { background: transparent; }
+  .tasks-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .task:hover { padding-left: 6px; }
+  .task:hover .task-delete { opacity: 1; }
+
+  .task-check {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--ink-3);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .task.done .task-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .task.done .task-check::after {
+    content: '';
+    width: 4px;
+    height: 7px;
+    border: solid var(--bg-0);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 15px;
+    color: var(--ink-1);
+    line-height: 1.5;
+    transition: all 0.3s;
+    word-break: break-word;
+  }
+  .task.done .task-text {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    text-decoration-thickness: 0.5px;
+  }
+
+  .task-delete {
+    opacity: 0;
+    background: none;
+    border: none;
+    color: var(--ink-3);
+    cursor: pointer;
+    padding: 0 4px;
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.2s;
+    align-self: center;
+  }
+  .task-delete:hover { color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--ink-3);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+  }
+
+  .task-input-wrap {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .task-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--ink-0);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    padding: 8px 0;
+  }
+  .task-input::placeholder {
+    color: var(--ink-3);
+    font-style: italic;
+  }
+
+  .task-add {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .task-add:hover {
+    background: var(--accent);
+    color: var(--bg-0);
+  }
+
+  /* === MODAL === */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,12,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.active { display: flex; }
+
+  .modal {
+    background: var(--bg-2);
+    border: 1px solid var(--line-strong);
+    padding: 40px 44px;
+    width: 420px;
+    max-width: 90vw;
+  }
+
+  .modal h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+  .modal h2 em { font-style: italic; color: var(--accent); }
+
+  .modal p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 28px;
+  }
+
+  .modal label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+    margin-top: 18px;
+  }
+
+  .modal input {
+    width: 100%;
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    color: var(--ink-0);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus { border-color: var(--accent); }
+  .modal input[type="date"] { color-scheme: dark; }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-1);
+    padding: 10px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--ink-1); color: var(--ink-0); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-0);
+  }
+  .btn-primary:hover { background: #e6c170; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 1100px) {
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1.2fr 1fr;
+      padding: 32px;
+      gap: 32px;
+    }
+    .days-number { font-size: clamp(110px, 22vw, 200px); }
+  }
+
+  @media (max-width: 600px) {
+    .app { padding: 20px; gap: 20px; }
+    .top-meta { font-size: 9px; }
+    .time-breakdown { gap: 20px; }
+    .time-unit .num { font-size: 24px; }
+    .tasks-wrap { padding: 22px 20px; }
+  }
+
+  /* === ENTRANCE === */
+  .countdown-center > *,
+  .tasks-wrap > * {
+    opacity: 0;
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .event-name { animation-delay: 0.1s; }
+  .target-date { animation-delay: 0.2s; }
+  .days-display { animation-delay: 0.3s; }
+  .time-breakdown { animation-delay: 0.4s; }
+  .tasks-wrap > *:nth-child(1) { animation-delay: 0.5s; }
+  .tasks-wrap > *:nth-child(2) { animation-delay: 0.6s; }
+  .tasks-wrap > *:nth-child(3) { animation-delay: 0.7s; }
+  .tasks-wrap > *:nth-child(4) { animation-delay: 0.8s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT: COUNTDOWN -->
+  <div class="countdown-wrap">
+    <div class="top-meta">
+      <span class="label">Compte à rebours</span>
+      <span id="now-display"></span>
+    </div>
+
+    <div class="countdown-center">
+      <div class="event-name" id="event-name" contenteditable="true" spellcheck="false">CNC 2026</div>
+      <div class="target-date" id="target-date-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span id="target-date-text">14 mai 2026</span>
+      </div>
+
+      <div class="days-display">
+        <span class="days-number" id="days-num">—</span>
+        <span class="days-label" id="days-label">jours restants</span>
+      </div>
+
+      <div class="time-breakdown">
+        <div class="time-unit">
+          <span class="num" id="hrs">00</span>
+          <span class="lbl">Heures</span>
+        </div>
+        <div class="time-unit">
+          <span class="num" id="mins">00</span>
+          <span class="lbl">Minutes</span>
+        </div>
+        <div class="time-unit">
+          <span class="num" id="secs">00</span>
+          <span class="lbl">Secondes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-meta">
+      <span>— Focus / Discipline / Patience</span>
+      <span id="weekday"></span>
+    </div>
+  </div>
+
+  <!-- RIGHT: TASKS -->
+  <div class="tasks-wrap">
+    <div class="tasks-header">
+      <div class="tasks-title">Aujourd'hui <em>· tâches</em></div>
+      <div class="tasks-date" id="today-date"></div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="tasks-list" id="tasks-list"></div>
+
+    <div class="task-input-wrap">
+      <input type="text" class="task-input" id="task-input" placeholder="Ajouter une tâche…" maxlength="200">
+      <button class="task-add" id="task-add" title="Ajouter">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h2>Modifier <em>la cible</em></h2>
+    <p>Définissez votre événement</p>
+    <label>Nom de l'événement</label>
+    <input type="text" id="modal-name" maxlength="60">
+    <label>Date cible</label>
+    <input type="date" id="modal-date">
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel">Annuler</button>
+      <button class="btn btn-primary" id="modal-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === STATE ===
+  const DEFAULT_SETTINGS = { name: 'CNC 2026', date: '2026-05-14' };
+  let settings = { ...DEFAULT_SETTINGS };
+  let tasks = [];
+  let lastTaskDate = null;
+
+  // === STORAGE HELPERS ===
+  async function loadData() {
+    try {
+      const s = await window.storage.get('settings');
+      if (s && s.value) settings = JSON.parse(s.value);
+    } catch (e) { /* default */ }
+
+    try {
+      const t = await window.storage.get('tasks');
+      if (t && t.value) {
+        const data = JSON.parse(t.value);
+        tasks = data.tasks || [];
+        lastTaskDate = data.date || null;
+      }
+    } catch (e) { /* empty */ }
+
+    // Auto-clear tasks if it's a new day
+    const today = todayKey();
+    if (lastTaskDate && lastTaskDate !== today) {
+      tasks = [];
+      lastTaskDate = today;
+      await saveTasks();
+    } else if (!lastTaskDate) {
+      lastTaskDate = today;
+    }
+  }
+
+  async function saveSettings() {
+    try { await window.storage.set('settings', JSON.stringify(settings)); }
+    catch (e) { console.error(e); }
+  }
+
+  async function saveTasks() {
+    try {
+      await window.storage.set('tasks', JSON.stringify({ tasks, date: lastTaskDate }));
+    } catch (e) { console.error(e); }
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  }
+
+  // === FORMATTING ===
+  const MONTHS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const DAYS_FR = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+
+  function formatDateFr(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return `${d} ${MONTHS_FR[m-1]} ${y}`;
+  }
+
+  function formatTodayFr() {
+    const d = new Date();
+    return `${DAYS_FR[d.getDay()]} ${d.getDate()} ${MONTHS_FR[d.getMonth()]}`;
+  }
+
+  // === COUNTDOWN ===
+  function updateCountdown() {
+    const target = new Date(settings.date + 'T00:00:00');
+    const now = new Date();
+    const diff = target - now;
+
+    const daysEl = document.getElementById('days-num');
+    const labelEl = document.getElementById('days-label');
+
+    if (diff <= 0) {
+      daysEl.textContent = '0';
+      labelEl.textContent = "c'est aujourd'hui";
+      document.getElementById('hrs').textContent = '00';
+      document.getElementById('mins').textContent = '00';
+      document.getElementById('secs').textContent = '00';
+      return;
+    }
+
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+
+    daysEl.textContent = days;
+    labelEl.textContent = days === 1 ? 'jour restant' : 'jours restants';
+    document.getElementById('hrs').textContent = String(hrs).padStart(2, '0');
+    document.getElementById('mins').textContent = String(mins).padStart(2, '0');
+    document.getElementById('secs').textContent = String(secs).padStart(2, '0');
+
+    // Live clock top-right
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('now-display').textContent = `${hh}:${mm}`;
+  }
+
+  // === TASKS UI ===
+  function renderTasks() {
+    const list = document.getElementById('tasks-list');
+    if (tasks.length === 0) {
+      list.innerHTML = '<div class="empty-state">Aucune tâche pour aujourd\'hui.<br>Commencez par en ajouter une.</div>';
+    } else {
+      list.innerHTML = tasks.map(t => `
+        <div class="task ${t.done ? 'done' : ''}" data-id="${t.id}">
+          <div class="task-check"></div>
+          <div class="task-text">${escapeHtml(t.text)}</div>
+          <button class="task-delete" data-del="${t.id}" title="Supprimer">×</button>
+        </div>
+      `).join('');
+    }
+
+    const done = tasks.filter(t => t.done).length;
+    const pct = tasks.length === 0 ? 0 : (done / tasks.length) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  async function addTask(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    tasks.push({ id: Date.now() + Math.random(), text: trimmed, done: false });
+    lastTaskDate = todayKey();
+    await saveTasks();
+    renderTasks();
+  }
+
+  async function toggleTask(id) {
+    const t = tasks.find(t => t.id == id);
+    if (!t) return;
+    t.done = !t.done;
+    await saveTasks();
+    renderTasks();
+  }
+
+  async function deleteTask(id) {
+    tasks = tasks.filter(t => t.id != id);
+    await saveTasks();
+    renderTasks();
+  }
+
+  // === EVENT BINDINGS ===
+  function bindEvents() {
+    // Add task
+    const input = document.getElementById('task-input');
+    const addBtn = document.getElementById('task-add');
+    const submit = async () => {
+      await addTask(input.value);
+      input.value = '';
+      input.focus();
+    };
+    addBtn.addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+
+    // Task list (toggle/delete via delegation)
+    document.getElementById('tasks-list').addEventListener('click', async e => {
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        e.stopPropagation();
+        await deleteTask(delBtn.dataset.del);
+        return;
+      }
+      const taskEl = e.target.closest('.task');
+      if (taskEl) await toggleTask(taskEl.dataset.id);
+    });
+
+    // Edit event name inline
+    const nameEl = document.getElementById('event-name');
+    nameEl.addEventListener('blur', async () => {
+      const v = nameEl.textContent.trim() || 'Mon événement';
+      nameEl.textContent = v;
+      settings.name = v;
+      await saveSettings();
+    });
+    nameEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); }
+    });
+
+    // Open modal
+    document.getElementById('target-date-btn').addEventListener('click', openModal);
+
+    // Modal actions
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    document.getElementById('modal-save').addEventListener('click', saveModal);
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') closeModal();
+    });
+  }
+
+  function openModal() {
+    document.getElementById('modal-name').value = settings.name;
+    document.getElementById('modal-date').value = settings.date;
+    document.getElementById('modal').classList.add('active');
+    document.getElementById('modal-name').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+
+  async function saveModal() {
+    const name = document.getElementById('modal-name').value.trim() || 'Mon événement';
+    const date = document.getElementById('modal-date').value;
+    if (!date) return;
+    settings = { name, date };
+    await saveSettings();
+    applySettings();
+    closeModal();
+  }
+
+  function applySettings() {
+    document.getElementById('event-name').textContent = settings.name;
+    document.getElementById('target-date-text').textContent = formatDateFr(settings.date);
+    updateCountdown();
+  }
+
+  // === INIT ===
+  (async () => {
+    await loadData();
+    applySettings();
+    document.getElementById('today-date').textContent = formatTodayFr();
+    document.getElementById('weekday').textContent = formatTodayFr();
+    renderTasks();
+    bindEvents();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  })();
+</script>
+</body>
+</html>
